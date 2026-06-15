@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SpaceX HQ | Notifications</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root { --header-h: 72px; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: calc(var(--header-h) + 24px) 20px 40px;
+            line-height: 1.5;
+        }
+
+        .portal-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--header-h);
+            background: rgba(var(--bg-rgb, 5,5,5), 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .header-content {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .brand-logo {
+            height: 16px;
+            filter: brightness(0) invert(1);
+        }
+        html.light .brand-logo { filter: brightness(0); }
+
+        .portal-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 0 0 12px 4px;
+        }
+
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .notif-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            transition: border-color 0.2s;
+            animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1);
+            cursor: pointer;
+        }
+
+        .notif-card.unread {
+            border-color: var(--border-bright);
+            background: rgba(255,255,255,0.02);
+        }
+
+        .notif-card:active { transform: scale(0.99); }
+
+        .notif-icon {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .notif-icon.upgrade  { background: rgba(197,160,89,0.1); color: var(--gold); }
+        .notif-icon.badge    { background: rgba(16,185,129,0.1); color: var(--success); }
+        .notif-icon.event    { background: rgba(96,165,250,0.1); color: #60a5fa; }
+        .notif-icon.profit   { background: rgba(16,185,129,0.08); color: var(--success); }
+        .notif-icon.system   { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+        .notif-body { flex: 1; min-width: 0; }
+
+        .notif-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .unread-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            flex-shrink: 0;
+        }
+
+        .notif-message {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .notif-time {
+            font-size: 11px;
+            color: var(--muted);
+            opacity: 0.6;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mark-all-btn {
+            background: transparent;
+            border: 1px solid var(--border-bright);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .mark-all-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 16px;
+        }
+
+        .loading-spinner {
+            width: 24px; height: 24px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top-color: var(--muted);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 40px auto;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<header class="portal-header">
+    <div class="header-content">
+        <a href="user.html" class="back-btn">
+            <i data-lucide="arrow-left" style="width:18px;height:18px;"></i>
+        </a>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2e/SpaceX_logo_black.svg"
+             class="brand-logo" alt="SpaceX">
+        <div style="width:40px;"></div>
+    </div>
+</header>
+
+<div class="portal-container">
+
+    <div class="page-header">
+        <h1>Notifications</h1>
+        <p id="unread-count">Loading...</p>
+    </div>
+
+    <div id="notif-loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div id="notif-content" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div class="section-label" style="margin:0;">Recent</div>
+            <button class="mark-all-btn" id="mark-all-btn" onclick="markAllRead()">
+                Mark all as read
+            </button>
+        </div>
+        <div class="notifications-list" id="notifications-list"></div>
+    </div>
+
+    <div id="notif-empty" style="display:none;" class="empty-state">
+        <i data-lucide="bell-off" style="width:40px;height:40px;color:var(--muted);opacity:0.4;margin:0 auto;"></i>
+        <p>No notifications yet.<br>You're all caught up.</p>
+    </div>
+
+</div>
+
+<script type="module">
+import { isLoggedIn, getSession } from '../js/auth.js';
+
+const SUPABASE_URL = 'https://aibptakbrksycxyyypjq.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpYnB0YWticmtzeWN4eXl5cGpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0Njc3NzQsImV4cCI6MjA5NzA0Mzc3NH0.lHewjII4HgIzFU_F9go4z8AK2yfnNkT8k4CJ-oGuT0o';
+
+const iconMap = {
+    upgrade: { class: 'upgrade', icon: 'arrow-up-circle' },
+    badge:   { class: 'badge',   icon: 'award' },
+    event:   { class: 'event',   icon: 'calendar' },
+    profit:  { class: 'profit',  icon: 'trending-up' },
+    system:  { class: 'system',  icon: 'bell' },
+};
+
+function timeAgo(dateStr) {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    const hrs  = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+    if (mins < 1)  return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    if (hrs < 24)  return `${hrs}h ago`;
+    if (days < 7)  return `${days}d ago`;
+    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function renderNotification(n) {
+    const { class: iconClass, icon } = iconMap[n.type] || iconMap.system;
+    return `
+        <div class="notif-card ${n.read ? '' : 'unread'}" data-id="${n.id}" onclick="markRead('${n.id}', this)">
+            <div class="notif-icon ${iconClass}">
+                <i data-lucide="${icon}" style="width:20px;height:20px;"></i>
+            </div>
+            <div class="notif-body">
+                <div class="notif-title">
+                    ${n.read ? '' : '<span class="unread-dot"></span>'}
+                    ${n.title}
+                </div>
+                <div class="notif-message">${n.message}</div>
+                <div class="notif-time">${timeAgo(n.created_at)}</div>
+            </div>
+        </div>`;
+}
+
+async function getMemberId(email) {
+    const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/members?email=eq.${encodeURIComponent(email)}&select=id&limit=1`,
+        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
+    );
+    const data = await res.json();
+    return data?.[0]?.id || null;
+}
+
+async function loadNotifications(memberId) {
+    const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/notifications?member_id=eq.${memberId}&order=created_at.desc&limit=50`,
+        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
+    );
+    return res.json();
+}
+
+async function patchNotification(id, patch) {
+    await fetch(
+        `${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`,
+        {
+            method: 'PATCH',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(patch)
+        }
+    );
+}
+
+let currentMemberId = null;
+let notifications = [];
+
+window.markRead = async function(id, el) {
+    if (el.classList.contains('unread')) {
+        el.classList.remove('unread');
+        const dot = el.querySelector('.unread-dot');
+        if (dot) dot.remove();
+        notifications = notifications.map(n => n.id === id ? { ...n, read: true } : n);
+        updateUnreadCount();
+        await patchNotification(id, { read: true });
+    }
+};
+
+window.markAllRead = async function() {
+    document.querySelectorAll('.notif-card.unread').forEach(el => {
+        el.classList.remove('unread');
+        const dot = el.querySelector('.unread-dot');
+        if (dot) dot.remove();
+    });
+    notifications = notifications.map(n => ({ ...n, read: true }));
+    updateUnreadCount();
+    if (currentMemberId) {
+        await fetch(
+            `${SUPABASE_URL}/rest/v1/notifications?member_id=eq.${currentMemberId}&read=eq.false`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({ read: true })
+            }
+        );
+    }
+};
+
+function updateUnreadCount() {
+    const unread = notifications.filter(n => !n.read).length;
+    document.getElementById('unread-count').textContent =
+        unread > 0 ? `${unread} unread notification${unread !== 1 ? 's' : ''}` : 'All caught up';
+    const markAllBtn = document.getElementById('mark-all-btn');
+    if (markAllBtn) markAllBtn.style.display = unread > 0 ? 'block' : 'none';
+}
+
+async function init() {
+    const loggedIn = await isLoggedIn();
+    if (!loggedIn) { window.location.replace('/pages/login.html'); return; }
+
+    const email = getSession();
+    try {
+        currentMemberId = await getMemberId(email);
+        if (!currentMemberId) throw new Error('Member not found');
+
+        notifications = await loadNotifications(currentMemberId);
+
+        document.getElementById('notif-loading').style.display = 'none';
+
+        if (!notifications.length) {
+            document.getElementById('notif-empty').style.display = 'block';
+            document.getElementById('unread-count').textContent = 'All caught up';
+        } else {
+            document.getElementById('notif-content').style.display = 'block';
+            document.getElementById('notifications-list').innerHTML =
+                notifications.map(renderNotification).join('');
+            updateUnreadCount();
+            lucide.createIcons();
+        }
+    } catch (err) {
+        console.error(err);
+        document.getElementById('notif-loading').innerHTML =
+            '<p style="text-align:center;color:var(--muted);padding:40px;">Could not load notifications.</p>';
+    }
+}
+
+init();
+lucide.createIcons();
+</script>
+
+</body>
+</html>

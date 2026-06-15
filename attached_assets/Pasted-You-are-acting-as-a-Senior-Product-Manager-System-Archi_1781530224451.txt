@@ -1,0 +1,151 @@
+You are acting as a Senior Product Manager, System Architect, and Migration Consultant.
+
+Context:
+
+Version 1:
+I have uploaded the complete PRD for the original Membership Portal (V1).
+
+Version 2:
+The upgraded project is located at:
+
+https://github.com/zzam09/portal-upgradev1
+
+Version 2 is intended to replace Version 1 and become the production version going forward.
+
+Your job is NOT to generate code.
+
+Your job is to analyze, compare, document, and plan.
+
+═══════════════════════════════
+
+PHASE 1 — V1 vs V2 COMPARISON
+
+Read the entire V1 PRD.
+
+Then analyze the entire V2 repository:
+https://github.com/zzam09/portal-upgradev1
+
+Create a comparison report showing:
+
+# Features Successfully Migrated
+List all V1 features already implemented in V2.
+
+# Features Partially Migrated
+List features that exist but are incomplete.
+
+# Features Missing
+List V1 features not yet implemented in V2.
+
+# Features Removed
+List features intentionally or unintentionally removed.
+
+# New Features
+List features that exist only in V2.
+
+═══════════════════════════════
+
+PHASE 2 — CREATE A NEW V2 PRD
+
+Using the V2 repository as the source of truth:
+
+Generate a complete PRODUCT_REQUIREMENTS_DOCUMENT_V2.md
+
+Document:
+
+- Product Vision
+- Product Goals
+- User Types
+- Features
+- Authentication
+- Admin System
+- User Portal
+- Notifications
+- APIs
+- Roles & Permissions
+- Database Usage
+- Supabase Usage
+- Edge Functions
+- Deployment Requirements
+- Security Requirements
+- User Flows
+- Future Roadmap
+
+Only document features that currently exist or are clearly intended in V2.
+
+Do not copy V1 blindly.
+
+═══════════════════════════════
+
+PHASE 3 — MIGRATION GAP ANALYSIS
+
+Compare the V2 PRD against the V1 PRD.
+
+Create:
+
+# Completed
+# In Progress
+# Missing
+# Needs Connection
+# Needs Configuration
+# Needs Supabase Integration
+# Needs Edge Functions
+
+═══════════════════════════════
+
+PHASE 4 — IMPLEMENTATION ROADMAP
+
+Create:
+
+Phase 1 — Critical Launch Requirements
+Phase 2 — Core Functionality Completion
+Phase 3 — Admin & Operations
+Phase 4 — Notifications & Automation
+Phase 5 — Future Enhancements
+
+For every item include:
+
+- Feature
+- Current Status
+- Missing Work
+- Dependencies
+- Priority
+
+═══════════════════════════════
+
+PHASE 5 — EDGE FUNCTION PLAN
+
+Based on the V2 architecture:
+
+List every required Supabase Edge Function.
+
+For each:
+
+- Function Name
+- Purpose
+- Trigger
+- Input
+- Output
+- Required or Optional
+
+═══════════════════════════════
+
+PHASE 6 — FINAL EXECUTIVE SUMMARY
+
+Answer clearly:
+
+1. What is already completed?
+2. What is missing before launch?
+3. Which V1 features should be migrated into V2?
+4. Which V1 features should not be migrated?
+5. What should be built next?
+6. What can wait until later?
+
+Important:
+
+- Do not generate code.
+- Do not modify files.
+- Do not redesign the product.
+- Use the V1 PRD as the baseline.
+- Use the V2 repository as the current implementation.
+- Reference actual files, folders, APIs, and Supabase integrations when possible.
+- Output everything as markdown documents.
