@@ -36,7 +36,7 @@ app.use("/api", router);
 app.use(
   "/",
   createProxyMiddleware({
-    target: "http://localhost:5000",
+    target: "http://localhost:8081",
     changeOrigin: true,
     ws: true,
     on: {
