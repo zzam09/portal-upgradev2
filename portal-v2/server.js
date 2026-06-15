@@ -55,8 +55,8 @@ app.patch('/api/notifications', async (req, res) => {
                     body: JSON.stringify({ read: true }),
                 }
             );
-            if (!r.ok) return res.status(r.status).json({ error: 'Failed to update' });
-            return res.status(204).send();
+            if (!r.ok) return res.status(r.status).json({ error: 'Failed to update notification' });
+            return res.status(200).json({ ok: true });
         }
         if (member_id) {
             const r = await fetch(
@@ -72,8 +72,8 @@ app.patch('/api/notifications', async (req, res) => {
                     body: JSON.stringify({ read: true }),
                 }
             );
-            if (!r.ok) return res.status(r.status).json({ error: 'Failed to update' });
-            return res.status(204).send();
+            if (!r.ok) return res.status(r.status).json({ error: 'Failed to update notifications' });
+            return res.status(200).json({ ok: true });
         }
         return res.status(400).json({ error: 'id or member_id query param required' });
     } catch (err) {

@@ -65,26 +65,15 @@ function buildEmailHTML(code) {
             </p>
 
             <!-- OTP digits -->
-            <table cellpadding="0" cellspacing="0" style="margin:0 auto 32px auto;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:32px;">
               <tr>
-                ${digits.map(d => `
-                <td style="padding:0 5px;">
-                  <div style="
-                    width:52px;height:64px;
-                    background:#141414;
-                    border:1px solid rgba(197,160,89,0.35);
-                    border-radius:12px;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    font-size:28px;
-                    font-weight:700;
-                    font-family:'Courier New',Courier,monospace;
-                    color:#c5a059;
-                    text-align:center;
-                    line-height:64px;
-                  ">${d}</div>
-                </td>`).join('')}
+                <td align="center">
+                  <table cellpadding="0" cellspacing="0">
+                    <tr>
+                      ${digits.map(d => `<td style="padding:0 5px;width:52px;height:64px;background:#141414;border:1px solid rgba(197,160,89,0.35);border-radius:12px;font-size:28px;font-weight:700;font-family:'Courier New',Courier,monospace;color:#c5a059;text-align:center;vertical-align:middle;">${d}</td>`).join('')}
+                    </tr>
+                  </table>
+                </td>
               </tr>
             </table>
 

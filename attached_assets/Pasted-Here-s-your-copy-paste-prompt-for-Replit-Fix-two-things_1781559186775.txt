@@ -1,0 +1,44 @@
+Here’s your copy-paste prompt for Replit:
+
+Fix two things only: the email template in portal-v2/api/otp-send.js and the notification system. No other files.
+Fix 1 — Email template
+The current template in buildEmailHTML() uses a table-based layout with inline <div> inside <td> for the OTP digits. Some email clients don’t render this correctly.
+Fix the digit display so each digit renders reliably across email clients:
+	•	Each digit cell must use only <td> with inline styles, no nested <div> inside <td> for the digit itself
+	•	The digit value must be in the <td> directly as text content
+	•	Center the digit table horizontally using align="center" on the parent <td>
+	•	Keep all existing styling: gold border rgba(197,160,89,0.35), dark background #141414, gold text #c5a059, monospace font, 52px wide 64px tall cells, 12px border radius
+	•	Keep the validity notice row exactly as is
+	•	Keep header with logo and MEMBER PORTAL badge
+	•	Keep footer with SpaceX branding
+	•	Keep subject line format: ${code} — Your SpaceX HQ Verification Code
+Fix 2 — Notification system
+Currently notifications.html queries Supabase directly with a hardcoded anon key. The React island now handles display but the data-member-id needs to be correctly populated, and the PATCH route needs to be verified.
+Do the following:
+In portal-v2/pages/notifications.html:
+	•	Remove any remaining direct Supabase fetch calls in script tags
+	•	The inline script that sets data-member-id on #notifications-feed-root must run before the island script loads
+	•	Read member_id from localStorage.getItem('member_id')
+	•	If member_id is missing, redirect to /pages/login.html
+	•	Set it as: document.getElementById('notifications-feed-root').dataset.memberId = memberId
+In portal-v2/pages/user.html:
+	•	Same pattern for #notification-badge-root
+	•	Read member_id from localStorage
+	•	Set document.getElementById('notification-badge-root').dataset.memberId = memberId
+	•	This script must run after populatePage() has saved member_id to localStorage
+In portal-v2/server.js:
+	•	Verify PATCH /api/notifications exists and handles both cases:
+	•	?id= → update single row: { read: true }
+	•	?member_id= → update all rows for that member: { read: true }
+	•	If either case is missing, add it
+	•	Return { ok: true } on success
+	•	Return { error: 'message' } with appropriate status on failure
+In portal-v2/islands/src/hooks/useNotifications.ts:
+	•	Verify markRead(id) sends PATCH /api/notifications?id=${id} with body { read: true }
+	•	Verify markAllRead() sends PATCH /api/notifications?member_id=${memberId} with body { read: true }
+	•	After either mark action succeeds, update local state immediately without refetching (optimistic update)
+	•	If the PATCH fails, log the error to console but do not crash
+After all changes, run pnpm --filter @workspace/islands build to rebuild the islands output.
+Do not change any other files. Do not add any new dependencies.
+
+Share what comes back and we’ll move to the next item on the list.

@@ -33,17 +33,38 @@ export function useNotifications(memberId: string): UseNotificationsReturn {
         setNotifications(Array.isArray(data) ? data : []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(err => {
+        console.error('[useNotifications] fetch error:', err);
+        setLoading(false);
+      });
   }, [memberId]);
 
   const markRead = useCallback(async (id: string) => {
-    await fetch(`/api/notifications?id=${encodeURIComponent(id)}`, { method: 'PATCH' });
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    try {
+      const res = await fetch(`/api/notifications?id=${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ read: true }),
+      });
+      if (!res.ok) throw new Error(`PATCH failed: ${res.status}`);
+    } catch (err) {
+      console.error('[useNotifications] markRead error:', err);
+    }
   }, []);
 
   const markAllRead = useCallback(async () => {
-    await fetch(`/api/notifications?member_id=${encodeURIComponent(memberId)}`, { method: 'PATCH' });
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    try {
+      const res = await fetch(`/api/notifications?member_id=${encodeURIComponent(memberId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ read: true }),
+      });
+      if (!res.ok) throw new Error(`PATCH failed: ${res.status}`);
+    } catch (err) {
+      console.error('[useNotifications] markAllRead error:', err);
+    }
   }, [memberId]);
 
   const unreadCount = notifications.filter(n => !n.read).length;

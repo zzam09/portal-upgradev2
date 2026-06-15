@@ -239,18 +239,15 @@
 
 </div>
 
-<script type="module">
-import { isLoggedIn } from '../js/auth.js';
-const loggedIn = await isLoggedIn();
-if (!loggedIn) { window.location.replace('/pages/login.html'); }
-</script>
 <script>
 (function () {
     var memberId = localStorage.getItem('member_id');
-    if (memberId) {
-        var root = document.getElementById('notifications-feed-root');
-        if (root) root.dataset.memberId = memberId;
+    if (!memberId) {
+        window.location.replace('/pages/login.html');
+        return;
     }
+    var root = document.getElementById('notifications-feed-root');
+    if (root) root.dataset.memberId = memberId;
 })();
 </script>
 <script type="module" src="/islands/notifications-feed.js"></script>

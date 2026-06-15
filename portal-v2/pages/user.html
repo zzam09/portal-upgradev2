@@ -482,7 +482,7 @@
             <button class="menu-trigger" onclick="toggleMenu()" id="menu-btn">
                 <i data-lucide="more-vertical"></i>
             </button>
-            <div id="notification-badge-root" data-member-id="" style="position:absolute;top:0;right:0;pointer-events:none;"></div>
+            <div id="notification-badge-root" data-member-id="" style="position:absolute;top:0;right:0;pointer-events:none;z-index:10;"></div>
             <div class="dropdown-content" id="dropdown-menu">
                 <button class="dropdown-item" onclick="toggleTheme()">
                     <i data-lucide="sun" id="drop-icon-sun"></i>
@@ -735,6 +735,25 @@
 </div>
 
 <script type="module" src="../js/user.js"></script>
+<script>
+(function () {
+    var _setItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (key, value) {
+        _setItem(key, value);
+        if (key === 'member_id') {
+            localStorage.setItem = _setItem;
+            var root = document.getElementById('notification-badge-root');
+            if (root) {
+                root.dataset.memberId = value;
+                var s = document.createElement('script');
+                s.type = 'module';
+                s.src = '../islands/notification-badge.js';
+                document.body.appendChild(s);
+            }
+        }
+    };
+})();
+</script>
 <script>
     /* ── Dropdown and Theme Logic ── */
     function toggleMenu() {
