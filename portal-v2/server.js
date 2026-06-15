@@ -126,6 +126,17 @@ app.post('/api/auth/link', async (req, res) => {
     }
 });
 
+// ── API: /api/upgrade-requests (all methods) ──────────────────────────────────
+app.all('/api/upgrade-requests', async (req, res) => {
+    try {
+        const { default: handler } = await import(`${__dirname}/api/upgrade-requests.js`);
+        return handler(req, res);
+    } catch (err) {
+        console.error('/api/upgrade-requests error:', err);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
 // ── API: POST /api/manage-supabase-user ───────────────────────────────────────
 app.post('/api/manage-supabase-user', async (req, res) => {
     try {

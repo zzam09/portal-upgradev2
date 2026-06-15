@@ -715,23 +715,30 @@
             </div>
         </div>
 
-        <div style="text-align: center; margin-bottom: 12px;">
-            <p style="font-size: 11px; color: var(--muted); line-height: 1.5; padding: 0 10px;">
-                Tap below to confirm your enrollment. You’ll be connected with our team via Microsoft Teams to complete your authorization.
-            </p>
+
+        <div id="upgrade-submit-area">
+            <div style="text-align: center; margin-bottom: 16px;">
+                <p style="font-size: 11px; color: var(--muted); line-height: 1.5; padding: 0 10px;">
+                    Submit your request and our team will review it within 24 hours.
+                </p>
+            </div>
+            <button class="btn" id="submit-upgrade-btn" onclick="submitUpgradeRequest(this)">
+                <span class="btn-text">Submit Upgrade Request</span>
+                <div class="loading-spinner"></div>
+            </button>
         </div>
 
-        <!-- Microsoft Teams Authorization Button -->
-        <button class="teams-btn" onclick="window.location.href='msteams://'">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 4.5a3 3 0 013 3v2a3 3 0 01-3 3h-1a3 3 0 01-3-3v-2a3 3 0 013-3h1zm-5.5 5a2.5 2.5 0 012.5 2.5v1.5a2.5 2.5 0 01-2.5 2.5h-.5a2.5 2.5 0 01-2.5-2.5v-1.5a2.5 2.5 0 012.5-2.5h.5zM12.5 13.5a6.5 6.5 0 016.5 6.5v.5h-13v-.5a6.5 6.5 0 016.5-6.5zm-5.5 4.5a5.5 5.5 0 015.5 5.5v.5h-11v-.5a5.5 5.5 0 015.5-5.5z"/></svg>
-            Authorize via Microsoft Teams
-        </button>
-
-        <p style="text-align: center; font-size: 12px; color: var(--muted); margin-top: 32px; font-weight: 500;">
-            Your information is secure. Our team will confirm your membership within 24 hours of authorization.
-        </p>
+        <div id="upgrade-success-area" style="display:none; text-align:center; padding: 24px 0 8px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <i data-lucide="check-circle" style="width:24px;height:24px;color:#10b981;"></i>
+            </div>
+            <h3 style="font-size:16px;font-weight:700;margin:0 0 8px;color:var(--text);">Request Submitted</h3>
+            <p style="font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 24px;">
+                Your upgrade request has been received.<br>You'll be notified once it's reviewed.
+            </p>
+            <button class="btn btn-secondary" onclick="changeScreen(0)">Back to Profile</button>
+        </div>
     </div>
-
 </div>
 
 <script type="module" src="../js/user.js"></script>
@@ -887,6 +894,52 @@
                 lucide.createIcons();
             }, 5050);
         }, 1500);
+    }
+
+    async function submitUpgradeRequest(btn) {
+        const memberId = localStorage.getItem('member_id');
+        if (!memberId || !selectedTierData.name) return;
+
+        btn.classList.add('is-loading');
+        btn.disabled = true;
+
+        try {
+            const memberRes = await fetch(`/api/member?id=${encodeURIComponent(memberId)}`);
+            const memberData = await memberRes.json();
+            const member = memberData.member || {};
+
+            const res = await fetch('/api/upgrade-requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    member_id: memberId,
+                    member_email: member.email || '',
+                    member_name: member.name || '',
+                    current_tier: member.tier || '',
+                    requested_tier: selectedTierData.name,
+                }),
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                btn.classList.remove('is-loading');
+                btn.disabled = false;
+                const errEl = document.createElement('p');
+                errEl.style.cssText = 'color:#ef4444;font-size:11px;text-align:center;margin-top:12px;';
+                errEl.textContent = data.error || 'Failed to submit request. Please try again.';
+                btn.parentElement.appendChild(errEl);
+                return;
+            }
+
+            document.getElementById('upgrade-submit-area').style.display = 'none';
+            document.getElementById('upgrade-success-area').style.display = 'block';
+            lucide.createIcons();
+        } catch (err) {
+            console.error('submitUpgradeRequest error:', err);
+            btn.classList.remove('is-loading');
+            btn.disabled = false;
+        }
     }
 </script>
 

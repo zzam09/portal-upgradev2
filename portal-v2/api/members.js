@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { notifyMember } from './notify-member.js';
 
 function getAdmin() {
     return createClient(
@@ -93,6 +94,12 @@ export default async function handler(req, res) {
             const { id, name, role, email, tier, clearance, status, joined, avatarUrl } = req.body;
             if (!id) return res.status(400).json({ error: 'id is required' });
 
+            const { data: current } = await supabase
+                .from('members')
+                .select('id, name, email, tier, status')
+                .eq('id', id)
+                .single();
+
             const updates = {};
             if (name !== undefined)     updates.name          = name;
             if (role !== undefined)     updates.title         = role;
@@ -107,6 +114,38 @@ export default async function handler(req, res) {
             if (error?.code === 'PGRST116') return res.status(404).json({ error: 'Member not found' });
             if (error) throw error;
             if (email || name || tier) syncAuthUser('update', data.email, data.name, data.tier);
+
+            if (current) {
+                const memberEmail = data.email || current.email;
+                const memberName  = data.name  || current.name;
+                const memberId    = data.id;
+
+                if (tier !== undefined && tier !== current.tier) {
+                    notifyMember(supabase, {
+                        memberId,
+                        memberEmail,
+                        memberName,
+                        type: 'upgrade',
+                        title: 'Membership Tier Updated',
+                        message: `Your membership tier has been updated to <strong>${tier}</strong>. Your new benefits are now active — log in to your portal to see what's changed.`,
+                    });
+                }
+
+                if (status !== undefined && status !== current.status) {
+                    const isActive = status === 'ACTIVE';
+                    notifyMember(supabase, {
+                        memberId,
+                        memberEmail,
+                        memberName,
+                        type: 'system',
+                        title: isActive ? 'Account Activated' : 'Account Status Changed',
+                        message: isActive
+                            ? `Your SpaceX HQ account is now <strong>ACTIVE</strong>. Welcome aboard — your member portal is ready.`
+                            : `Your account status has been updated to <strong>${status}</strong>. Contact your administrator if you have questions.`,
+                    });
+                }
+            }
+
             return res.status(200).json({ member: toFrontend(data) });
         }
 

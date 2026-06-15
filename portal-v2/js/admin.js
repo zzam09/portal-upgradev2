@@ -259,8 +259,85 @@ async function deleteUser() {
     }
 }
 
+function formatDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+async function loadUpgradeRequests() {
+    try {
+        const res = await fetch('/api/upgrade-requests');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderUpgradeRequests(data.requests || []);
+    } catch (err) {
+        console.error('loadUpgradeRequests error:', err);
+        const tbody = document.getElementById('upgrade-tbody');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);font-size:13px;">Could not load upgrade requests.</td></tr>`;
+    }
+}
+
+function renderUpgradeRequests(requests) {
+    const tbody = document.getElementById('upgrade-tbody');
+    const countEl = document.getElementById('upgrade-request-count');
+    if (!tbody) return;
+
+    const pending = requests.filter(r => r.status === 'pending');
+    if (countEl) countEl.textContent = pending.length ? `${pending.length} pending` : 'none pending';
+
+    if (!requests.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);font-size:13px;">No upgrade requests yet.</td></tr>`;
+        return;
+    }
+
+    const tierColors = { 'Explorer': 'var(--pending)', 'Pioneer': '#60a5fa', 'Vanguard': 'var(--gold)' };
+
+    tbody.innerHTML = requests.map(r => {
+        const statusColor = r.status === 'pending' ? 'var(--pending)' : r.status === 'approved' ? 'var(--success)' : 'var(--danger)';
+        const fromColor = tierColors[r.current_tier] || 'var(--muted)';
+        const toColor   = tierColors[r.requested_tier] || 'var(--muted)';
+        const actions = r.status === 'pending'
+            ? `<button class="row-btn row-btn-edit" data-action="approve-upgrade" data-id="${r.id}">APPROVE</button>
+               <button class="row-btn row-btn-delete" data-action="reject-upgrade" data-id="${r.id}">REJECT</button>`
+            : `<span style="font-size:11px;color:var(--muted);">Resolved</span>`;
+        return `<tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:14px 20px;font-size:13px;font-weight:600;color:var(--text);">${r.member_name || '—'}</td>
+            <td style="padding:14px 20px;font-size:12px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.member_email || '—'}</td>
+            <td style="padding:14px 20px;"><span style="color:${fromColor};font-size:12px;font-weight:600;">${r.current_tier || '—'}</span></td>
+            <td style="padding:14px 20px;"><span style="color:${toColor};font-size:12px;font-weight:600;">${r.requested_tier || '—'}</span></td>
+            <td style="padding:14px 20px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);">${formatDate(r.created_at)}</td>
+            <td style="padding:14px 20px;"><span style="font-size:11px;font-weight:700;text-transform:uppercase;color:${statusColor};">${r.status}</span></td>
+            <td style="padding:14px 20px;"><div style="display:flex;gap:8px;">${actions}</div></td>
+        </tr>`;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+}
+
+async function handleUpgradeAction(id, action) {
+    try {
+        const res = await fetch('/api/upgrade-requests', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, action }),
+        });
+        if (!res.ok) {
+            const d = await res.json();
+            alert(d.error || 'Action failed.');
+            return;
+        }
+        await loadUpgradeRequests();
+        if (action === 'approve') await loadUsers();
+    } catch (err) {
+        console.error('handleUpgradeAction error:', err);
+        alert('Network error. Please try again.');
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     loadUsers();
+    loadUpgradeRequests();
     startPolling();
 
     const searchInput = document.getElementById('member-search');
@@ -284,6 +361,17 @@ document.addEventListener('DOMContentLoaded', function () {
         if (action === 'edit')   openEditModal(id);
         if (action === 'delete') confirmDelete(id);
     });
+
+    const upgradeTbody = document.getElementById('upgrade-tbody');
+    if (upgradeTbody) {
+        upgradeTbody.addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const { action, id } = btn.dataset;
+            if (action === 'approve-upgrade') handleUpgradeAction(id, 'approve');
+            if (action === 'reject-upgrade')  handleUpgradeAction(id, 'reject');
+        });
+    }
     document.getElementById('user-modal').addEventListener('click', function (e) {
         if (e.target === this) closeModal();
     });
