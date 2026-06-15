@@ -35,6 +35,53 @@ app.all('/api/members', async (req, res) => {
     }
 });
 
+// ── API: PATCH /api/notifications ─────────────────────────────────────────────
+app.patch('/api/notifications', async (req, res) => {
+    const { id, member_id } = req.query;
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+        if (id) {
+            const r = await fetch(
+                `${supabaseUrl}/rest/v1/notifications?id=eq.${id}`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': serviceRoleKey,
+                        'Authorization': `Bearer ${serviceRoleKey}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=minimal',
+                    },
+                    body: JSON.stringify({ read: true }),
+                }
+            );
+            if (!r.ok) return res.status(r.status).json({ error: 'Failed to update' });
+            return res.status(204).send();
+        }
+        if (member_id) {
+            const r = await fetch(
+                `${supabaseUrl}/rest/v1/notifications?member_id=eq.${member_id}&read=eq.false`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': serviceRoleKey,
+                        'Authorization': `Bearer ${serviceRoleKey}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=minimal',
+                    },
+                    body: JSON.stringify({ read: true }),
+                }
+            );
+            if (!r.ok) return res.status(r.status).json({ error: 'Failed to update' });
+            return res.status(204).send();
+        }
+        return res.status(400).json({ error: 'id or member_id query param required' });
+    } catch (err) {
+        console.error('/api/notifications PATCH error:', err);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
 // ── API: /api/notifications (all methods) ─────────────────────────────────────
 app.all('/api/notifications', async (req, res) => {
     try {

@@ -1,0 +1,80 @@
+Yes, keep it simple. Here’s the trimmed down version:
+
+Create a fresh React islands setup inside portal-v2/islands/. Clean and simple — no complex security, no middleware, just React components that mount into HTML pages.
+Folder structure:
+
+portal-v2/islands/
+├── package.json
+├── vite.config.ts
+├── tsconfig.json
+└── src/
+    ├── hooks/
+    │   └── useNotifications.ts
+    ├── components/
+    │   ├── NotificationBadge.tsx
+    │   └── NotificationsFeed.tsx
+    └── entries/
+        ├── notification-badge.tsx
+        └── notifications-feed.tsx
+
+
+package.json
+	•	name: @workspace/islands
+	•	type: module
+	•	scripts: dev and build
+	•	dependencies: react, react-dom
+	•	devDependencies: vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom
+vite.config.ts
+	•	Multiple entry points from src/entries/
+	•	Output to portal-v2/public/islands/
+	•	ES module format
+	•	No hashed filenames
+tsconfig.json
+	•	Extend ../../tsconfig.base.json
+	•	Add dom to lib
+	•	Enable jsx
+src/hooks/useNotifications.ts
+	•	useNotifications(memberId: string)
+	•	Fetches from GET /api/notifications?member_id=memberId
+	•	Returns { notifications, unreadCount, loading, markRead, markAllRead }
+	•	markRead(id) — calls PATCH /api/notifications?id=id
+	•	markAllRead() — calls PATCH /api/notifications?member_id=memberId
+src/components/NotificationBadge.tsx
+	•	Props: memberId: string
+	•	Shows unread count dot
+	•	Nothing shown if count is 0
+	•	Shows 9+ if over 9
+	•	Simple styling using inline styles matching the portal dark theme colors: #c5a059 for gold dot, white text
+src/components/NotificationsFeed.tsx
+	•	Props: memberId: string
+	•	Shows list of notification cards
+	•	Each card: title, message, time ago, unread dot
+	•	Click to mark as read
+	•	Mark all as read button
+	•	Simple empty state text if none
+	•	Simple loading text while fetching
+	•	Inline styles only, matching existing portal dark theme
+src/entries/notification-badge.tsx
+	•	Gets memberId from mount element’s data-member-id attribute
+	•	Mounts NotificationBadge into #notification-badge-root
+src/entries/notifications-feed.tsx
+	•	Gets memberId from mount element’s data-member-id attribute
+	•	Mounts NotificationsFeed into #notifications-feed-root
+Update portal-v2/pages/notifications.html:
+	•	Replace the notification list section with <div id="notifications-feed-root" data-member-id=""></div>
+	•	Add inline script that sets data-member-id from localStorage.getItem('member_id')
+	•	Add <script type="module" src="/islands/notifications-feed.js"></script> before closing body
+	•	Keep page header and back button unchanged
+Update portal-v2/pages/user.html:
+	•	Add <div id="notification-badge-root" data-member-id=""></div> next to the notifications link in the nav
+	•	Add <script type="module" src="/islands/notification-badge.js"></script> before closing body
+	•	Add inline script that sets data-member-id from localStorage.getItem('member_id')
+	•	Keep everything else unchanged
+Update portal-v2/server.js:
+	•	Add PATCH /api/notifications route
+	•	If ?id= param present: update single notification read = true
+	•	If ?member_id= param present: update all notifications for that member read = true
+Update portal-v2/js/user.js:
+	•	After successfully fetching the member profile, save member.id to localStorage.setItem('member_id', member.id)
+Add portal-v2/islands to pnpm-workspace.yaml packages list
+Keep it simple. Inline styles only. No external UI libraries. No complex patterns.

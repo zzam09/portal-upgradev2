@@ -80,6 +80,7 @@ function showFetchError() {
 }
 
 function populatePage(user) {
+    localStorage.setItem('member_id', user.id);
     document.getElementById('user-name').textContent = user.name;
     const tierColor = tierColors[user.tier] || 'var(--muted)';
     const tierLabel = tierLabels[user.tier] || user.tier;

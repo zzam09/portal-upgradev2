@@ -235,184 +235,25 @@
         <p id="unread-count">Loading...</p>
     </div>
 
-    <div id="notif-loading">
-        <div class="loading-spinner"></div>
-    </div>
-
-    <div id="notif-content" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <div class="section-label" style="margin:0;">Recent</div>
-            <button class="mark-all-btn" id="mark-all-btn" onclick="markAllRead()">
-                Mark all as read
-            </button>
-        </div>
-        <div class="notifications-list" id="notifications-list"></div>
-    </div>
-
-    <div id="notif-empty" style="display:none;" class="empty-state">
-        <i data-lucide="bell-off" style="width:40px;height:40px;color:var(--muted);opacity:0.4;margin:0 auto;"></i>
-        <p>No notifications yet.<br>You're all caught up.</p>
-    </div>
+    <div id="notifications-feed-root" data-member-id=""></div>
 
 </div>
 
 <script type="module">
-import { isLoggedIn, getSession } from '../js/auth.js';
-
-const SUPABASE_URL = 'https://aibptakbrksycxyyypjq.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpYnB0YWticmtzeWN4eXl5cGpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0Njc3NzQsImV4cCI6MjA5NzA0Mzc3NH0.lHewjII4HgIzFU_F9go4z8AK2yfnNkT8k4CJ-oGuT0o';
-
-const iconMap = {
-    upgrade: { class: 'upgrade', icon: 'arrow-up-circle' },
-    badge:   { class: 'badge',   icon: 'award' },
-    event:   { class: 'event',   icon: 'calendar' },
-    profit:  { class: 'profit',  icon: 'trending-up' },
-    system:  { class: 'system',  icon: 'bell' },
-};
-
-function timeAgo(dateStr) {
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const mins = Math.floor(diff / 60000);
-    const hrs  = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-    if (mins < 1)  return 'Just now';
-    if (mins < 60) return `${mins}m ago`;
-    if (hrs < 24)  return `${hrs}h ago`;
-    if (days < 7)  return `${days}d ago`;
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function renderNotification(n) {
-    const { class: iconClass, icon } = iconMap[n.type] || iconMap.system;
-    return `
-        <div class="notif-card ${n.read ? '' : 'unread'}" data-id="${n.id}" onclick="markRead('${n.id}', this)">
-            <div class="notif-icon ${iconClass}">
-                <i data-lucide="${icon}" style="width:20px;height:20px;"></i>
-            </div>
-            <div class="notif-body">
-                <div class="notif-title">
-                    ${n.read ? '' : '<span class="unread-dot"></span>'}
-                    ${n.title}
-                </div>
-                <div class="notif-message">${n.message}</div>
-                <div class="notif-time">${timeAgo(n.created_at)}</div>
-            </div>
-        </div>`;
-}
-
-async function getMemberId(email) {
-    const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/members?email=eq.${encodeURIComponent(email)}&select=id&limit=1`,
-        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
-    );
-    const data = await res.json();
-    return data?.[0]?.id || null;
-}
-
-async function loadNotifications(memberId) {
-    const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/notifications?member_id=eq.${memberId}&order=created_at.desc&limit=50`,
-        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } }
-    );
-    return res.json();
-}
-
-async function patchNotification(id, patch) {
-    await fetch(
-        `${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`,
-        {
-            method: 'PATCH',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=minimal'
-            },
-            body: JSON.stringify(patch)
-        }
-    );
-}
-
-let currentMemberId = null;
-let notifications = [];
-
-window.markRead = async function(id, el) {
-    if (el.classList.contains('unread')) {
-        el.classList.remove('unread');
-        const dot = el.querySelector('.unread-dot');
-        if (dot) dot.remove();
-        notifications = notifications.map(n => n.id === id ? { ...n, read: true } : n);
-        updateUnreadCount();
-        await patchNotification(id, { read: true });
-    }
-};
-
-window.markAllRead = async function() {
-    document.querySelectorAll('.notif-card.unread').forEach(el => {
-        el.classList.remove('unread');
-        const dot = el.querySelector('.unread-dot');
-        if (dot) dot.remove();
-    });
-    notifications = notifications.map(n => ({ ...n, read: true }));
-    updateUnreadCount();
-    if (currentMemberId) {
-        await fetch(
-            `${SUPABASE_URL}/rest/v1/notifications?member_id=eq.${currentMemberId}&read=eq.false`,
-            {
-                method: 'PATCH',
-                headers: {
-                    'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                    'Content-Type': 'application/json',
-                    'Prefer': 'return=minimal'
-                },
-                body: JSON.stringify({ read: true })
-            }
-        );
-    }
-};
-
-function updateUnreadCount() {
-    const unread = notifications.filter(n => !n.read).length;
-    document.getElementById('unread-count').textContent =
-        unread > 0 ? `${unread} unread notification${unread !== 1 ? 's' : ''}` : 'All caught up';
-    const markAllBtn = document.getElementById('mark-all-btn');
-    if (markAllBtn) markAllBtn.style.display = unread > 0 ? 'block' : 'none';
-}
-
-async function init() {
-    const loggedIn = await isLoggedIn();
-    if (!loggedIn) { window.location.replace('/pages/login.html'); return; }
-
-    const email = getSession();
-    try {
-        currentMemberId = await getMemberId(email);
-        if (!currentMemberId) throw new Error('Member not found');
-
-        notifications = await loadNotifications(currentMemberId);
-
-        document.getElementById('notif-loading').style.display = 'none';
-
-        if (!notifications.length) {
-            document.getElementById('notif-empty').style.display = 'block';
-            document.getElementById('unread-count').textContent = 'All caught up';
-        } else {
-            document.getElementById('notif-content').style.display = 'block';
-            document.getElementById('notifications-list').innerHTML =
-                notifications.map(renderNotification).join('');
-            updateUnreadCount();
-            lucide.createIcons();
-        }
-    } catch (err) {
-        console.error(err);
-        document.getElementById('notif-loading').innerHTML =
-            '<p style="text-align:center;color:var(--muted);padding:40px;">Could not load notifications.</p>';
-    }
-}
-
-init();
-lucide.createIcons();
+import { isLoggedIn } from '../js/auth.js';
+const loggedIn = await isLoggedIn();
+if (!loggedIn) { window.location.replace('/pages/login.html'); }
 </script>
+<script>
+(function () {
+    var memberId = localStorage.getItem('member_id');
+    if (memberId) {
+        var root = document.getElementById('notifications-feed-root');
+        if (root) root.dataset.memberId = memberId;
+    }
+})();
+</script>
+<script type="module" src="/islands/notifications-feed.js"></script>
 
 </body>
 </html>

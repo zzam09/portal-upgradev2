@@ -39,6 +39,7 @@ packages:
   - lib/*
   - lib/integrations/*
   - scripts
+  - portal-v2/islands
 
 catalog:
   '@replit/vite-plugin-cartographer': ^0.5.21
